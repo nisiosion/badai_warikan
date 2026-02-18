@@ -25,6 +25,13 @@ body{
   border-radius:12px;
 }
 
+input{
+  width:100%;
+  padding:10px;
+  font-size:18px;
+  box-sizing:border-box;
+}
+
 .counter{
   display:flex;
   justify-content:space-between;
@@ -57,12 +64,6 @@ body{
   font-weight:bold;
   margin-top:5px;
 }
-
-.total{
-  font-size:20px;
-  font-weight:bold;
-  color:#d32f2f;
-}
 </style>
 </head>
 
@@ -72,11 +73,7 @@ body{
 
 <div class="section">
 <h3>場代合計（円）</h3>
-<div class="counter">
-<button onclick="changeFee(-100)">−</button>
-<div class="value" id="totalFee">0</div>
-<button onclick="changeFee(100)">＋</button>
-</div>
+<input type="number" id="totalFee" placeholder="例：15300" oninput="calc()">
 </div>
 
 <div class="section" id="players"></div>
@@ -101,14 +98,6 @@ names.forEach(name=>{
   `;
 });
 
-function changeFee(amount){
-  let fee = Number(document.getElementById("totalFee").textContent);
-  fee += amount;
-  if(fee < 0) fee = 0;
-  document.getElementById("totalFee").textContent = fee;
-  calc();
-}
-
 function changeTime(name,delta){
   let hours = Number(document.getElementById(name+"hours").textContent);
   hours += delta;
@@ -127,7 +116,7 @@ function calc(){
     totalHoursAll += hours;
   });
 
-  const totalFee = Number(document.getElementById("totalFee").textContent);
+  const totalFee = Number(document.getElementById("totalFee").value) || 0;
   const pricePerHour = totalHoursAll > 0 ? totalFee / totalHoursAll : 0;
 
   names.forEach(name=>{
