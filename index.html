@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+　<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -25,15 +25,27 @@ body{
   border-radius:12px;
 }
 
-h2{
-  margin:5px 0 10px 0;
-}
-
 input{
   width:100%;
   padding:8px;
   font-size:18px;
   box-sizing:border-box;
+}
+
+.controls{
+  display:flex;
+  justify-content:space-between;
+  margin-top:8px;
+}
+
+.controls button{
+  width:48%;
+  height:45px;
+  font-size:18px;
+  border:none;
+  border-radius:10px;
+  background:#444;
+  color:white;
 }
 
 .person{
@@ -81,61 +93,75 @@ input{
 
 <div class="section">
 <input type="number" id="totalFee" placeholder="場代合計（例:15300）" oninput="calc()">
+
+<div class="controls">
+<button onclick="addPerson()">＋ 人数追加</button>
+<button onclick="removePerson()">− 人数削除</button>
+</div>
 </div>
 
 <div class="section" id="players"></div>
 
 <script>
-const initialHours = [8,8,8,8,0];
-const container = document.getElementById("players");
+let hoursArr = [8,8,8,8,0];
 
-initialHours.forEach((hour,index)=>{
-  container.innerHTML += `
-  <div class="person">
-    <button onclick="changeTime(${index},-0.5)">−</button>
-    <div class="value" id="h${index}">${hour}</div>
-    <button onclick="changeTime(${index},0.5)">＋</button>
-    <button class="reset" onclick="resetTime(${index})">R</button>
-    <div class="pay">¥<span id="p${index}">0</span></div>
-  </div>
-  `;
-});
+function render(){
+  const container = document.getElementById("players");
+  container.innerHTML = "";
+
+  hoursArr.forEach((hour,i)=>{
+    container.innerHTML += `
+    <div class="person">
+      <button onclick="changeTime(${i},-0.5)">−</button>
+      <div class="value" id="h${i}">${hour}</div>
+      <button onclick="changeTime(${i},0.5)">＋</button>
+      <button class="reset" onclick="resetTime(${i})">R</button>
+      <div class="pay">¥<span id="p${i}">0</span></div>
+    </div>
+    `;
+  });
+
+  calc();
+}
 
 function changeTime(i,delta){
-  let el = document.getElementById("h"+i);
-  let hours = Number(el.textContent);
-  hours += delta;
-  if(hours < 0) hours = 0;
-  el.textContent = hours;
-  calc();
+  hoursArr[i] += delta;
+  if(hoursArr[i] < 0) hoursArr[i] = 0;
+  render();
 }
 
 function resetTime(i){
-  document.getElementById("h"+i).textContent = 0;
-  calc();
+  hoursArr[i] = 0;
+  render();
+}
+
+function addPerson(){
+  hoursArr.push(0);
+  render();
+}
+
+function removePerson(){
+  if(hoursArr.length > 1){
+    hoursArr.pop();
+    render();
+  }
 }
 
 function calc(){
-  let totalHours = 0;
-  let hoursArr = [];
-
-  initialHours.forEach((_,i)=>{
-    let h = Number(document.getElementById("h"+i).textContent);
-    hoursArr.push(h);
-    totalHours += h;
-  });
-
   const totalFee = Number(document.getElementById("totalFee").value) || 0;
+  const totalHours = hoursArr.reduce((a,b)=>a+b,0);
   const unit = totalHours > 0 ? totalFee / totalHours : 0;
 
   hoursArr.forEach((h,i)=>{
     let pay = Math.round(h * unit);
-    document.getElementById("p"+i).textContent =
-      pay.toLocaleString();
+    const el = document.getElementById("p"+i);
+    if(el){
+      el.textContent = pay.toLocaleString();
+    }
   });
 }
 
-calc();
+render();
 </script>
 
 </body>
