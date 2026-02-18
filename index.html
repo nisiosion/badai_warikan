@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>時間割り勘計算</title>
+
+<style>
+body{
+  font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+  max-width:600px;
+  margin:auto;
+  padding:15px;
+  background:#f4f4f4;
+}
+
+.section{
+  background:white;
+  padding:15px;
+  margin-top:15px;
+  border-radius:12px;
+}
+
+input[type="time"],input[type="number"]{
+  width:100%;
+  padding:10px;
+  font-size:16px;
+  margin-top:5px;
+}
+
+.person{
+  border-top:1px solid #ddd;
+  padding-top:10px;
+  margin-top:10px;
+}
+
+.result{
+  font-weight:bold;
+  margin-top:5px;
+}
+
+.total{
+  font-size:20px;
+  font-weight:bold;
+  color:#d32f2f;
+}
+</style>
+</head>
+
+<body>
+
+<h2>場代 時間割り勘</h2>
+
+<div class="section">
+<label>場代合計（円）</label>
+<input type="number" id="totalFee" value="16000" oninput="calc()">
+</div>
+
+<div class="section" id="players"></div>
+
+<script>
+const names = ["A","B","C","D","E"];
+
+const container = document.getElementById("players");
+
+names.forEach(name=>{
+  container.innerHTML += `
+  <div class="person">
+    <h3>${name}</h3>
+    開始 <input type="time" id="${name}start" onchange="calc()">
+    終了 <input type="time" id="${name}end" onchange="calc()">
+    <div class="result">
+      遊戯時間: <span id="${name}hours">0</span> 時間<br>
+      支払額: <span id="${name}pay">0</span> 円
+    </div>
+  </div>
+  `;
+});
+
+function getHours(start,end){
+  if(!start || !end) return 0;
+  const s = new Date(`2000-01-01T${start}`);
+  let e = new Date(`2000-01-01T${end}`);
+  if(e < s) e.setDate(e.getDate()+1);
+  const diff = (e-s)/(1000*60*60);
+  return Math.ceil(diff*2)/2; //30分切り上げ
+}
+
+function calc(){
+  let totalHoursAll = 0;
+  const hoursData = {};
+
+  names.forEach(name=>{
+    const start = document.getElementById(name+"start").value;
+    const end = document.getElementById(name+"end").value;
+    const hours = getHours(start,end);
+    hoursData[name]=hours;
+    totalHoursAll += hours;
+  });
+
+  const totalFee = Number(document.getElementById("totalFee").value);
+  const pricePerHour = totalHoursAll > 0 ? totalFee / totalHoursAll : 0;
+
+  names.forEach(name=>{
+    const pay = hoursData[name] * pricePerHour;
+    document.getElementById(name+"hours").textContent = hoursData[name];
+    document.getElementById(name+"pay").textContent = Math.round(pay).toLocaleString();
+  });
+}
+</script>
+
+</body>
+</html>
